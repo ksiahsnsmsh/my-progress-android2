@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'MY_PROGRESS_ANDROID_STUDIO_PROJECT.zip'
+      - 'MY_PROGRESS_ANDROID_STUDIO_PROJECT*.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -24,7 +24,10 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
-        run: unzip -q MY_PROGRESS_ANDROID_STUDIO_PROJECT.zip
+        run: |
+          ARCHIVE=$(find . -maxdepth 2 -type f -name 'MY_PROGRESS_ANDROID_STUDIO_PROJECT*.zip' | head -n 1)
+          test -n "$ARCHIVE"
+          unzip -q "$ARCHIVE"
 
       - name: Build APK
         run: gradle -p MY_PROGRESS_ANDROID_STUDIO_PROJECT assembleDebug
